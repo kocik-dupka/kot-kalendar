@@ -487,14 +487,14 @@
                 </div>
                 <div class="faq-item">
                     <h3 data-i18n="faq5Title">🎁 Сюрпрыз</h3>
-                    <p data-i18n="faq5Text">Ніколі не ведаеш, якая прычына чакае цябе заўтра. Няхай гэта будзе маленькай інтрыгай.</p>
+                    <p data-i18n="faq5Text">Ніколі не ведаеш, какая прычына чакае цябе заўтра. Няхай гэта будзе маленькай інтрыгай.</p>
                 </div>
             </div>
         </div>
     </main>
 
     <!-- Debug Tools -->
-    <div id="debug-tools">
+    <div id="debug-tools" style="display: none;">
         <label>Тест даты:</label>
         <input type="date" id="debug-date" value="2027-01-01">
         <button id="debug-apply">Применить</button>
@@ -509,6 +509,9 @@
             <div id="modal-reason" class="reason-text visible" style="opacity: 1; transform: none;"></div>
         </div>
     </div>
+
+    <!-- ПОДКЛЮЧАЕМ ДАННЫЕ КАК СКРИПТ (обход CORS) -->
+    <script src="reasons.js"></script>
 
     <script>
         const i18n = {
@@ -564,11 +567,13 @@
         let currentTheme = localStorage.getItem('theme');
         if (currentTheme !== 'light' && currentTheme !== 'dark') currentTheme = 'light';
 
-        let reasons = [];
         let currentViewYear = 2027;
 
-        async function init() {
-            // Устанавливаем обработчики сразу, чтобы они работали даже если fetch зависнет
+        function init() {
+            applyTheme(currentTheme);
+            applyLang(currentLang);
+            setupNavigation();
+
             document.getElementById('theme-toggle').onclick = (e) => {
                 e.preventDefault();
                 currentTheme = currentTheme === 'light' ? 'dark' : 'light';
@@ -581,7 +586,6 @@
                 applyLang(currentLang);
             };
 
-            // Modal Close
             document.querySelector('.close-modal').onclick = () => {
                 document.getElementById('archive-modal').style.display = 'none';
             };
@@ -591,7 +595,6 @@
                 }
             };
 
-            // Debug Tools
             document.getElementById('debug-apply').onclick = () => {
                 handleCurrentDate();
                 renderArchive();
@@ -602,27 +605,9 @@
                 renderArchive();
             };
 
-            applyTheme(currentTheme);
-            applyLang(currentLang);
-            setupNavigation();
-
-            try {
-                const response = await fetch('reasons.json');
-                if (!response.ok) throw new Error('CORS or 404');
-                reasons = await response.json();
-                // После загрузки причин обновляем контент
-                handleCurrentDate();
-                renderArchive();
-            } catch (err) {
-                console.warn("reasons.json not loaded, using placeholders");
-                reasons = [
-                    { be: "Ты — найлепшая!", ru: "Ты — самая лучшая!" },
-                    { be: "Кахаю цябе!", ru: "Люблю тебя!" },
-                    { be: "Ты маё натхненне.", ru: "Ты моё вдохновение." }
-                ];
-                handleCurrentDate();
-                renderArchive();
-            }
+            // Данные уже в переменной reasons из файла reasons.js
+            handleCurrentDate();
+            renderArchive();
         }
 
         function applyTheme(theme) {
@@ -647,7 +632,6 @@
                 }
             });
 
-            // Обновляем текст на страницах, если они открыты
             handleCurrentDate();
             renderArchive();
         }
@@ -682,7 +666,6 @@
             document.getElementById('t-month-name').innerText = i18n[currentLang].months[now.getMonth()].toUpperCase();
 
             const reason = getReasonForDate(now);
-
             const display = document.getElementById('reason-display');
             display.innerText = reason;
 
@@ -705,10 +688,6 @@
             } else {
                 display.classList.add('visible');
             }
-        }
-
-        function changeYear(delta) {
-            // Disabled for fixed 2027
         }
 
         function renderArchive() {
@@ -772,63 +751,24 @@
         }
 
         function getReasonForDate(date) {
-            const day = date.getDate();
-            const month = date.getMonth(); // 0-indexed
-            const year = date.getFullYear();
-
-            // Special Dates (Priority)
-            // 3 Feb - Anniversary (1 year since 2026-02-03)
-            if (month === 1 && day === 3) {
-                return currentLang === 'be' ? "Я цябе кахаю, таму што мы ўжо год разам! ❤️" : "Я тебя люблю, потому что мы уже год вместе! ❤️";
+            // Если массив по какой-то причине не загрузился (хотя теперь он в js)
+            if (typeof reasons === 'undefined' || !reasons.length) {
+                return currentLang === 'be' ? "Памылка загрузкі прычын." : "Ошибка загрузки причин.";
             }
 
-            // 3 June - Birthday
-            if (month === 5 && day === 3) {
-                return currentLang === 'be' ? "Я цябе кахаю, таму што ты — самае лепшае, што здарылася са мной. З днём нараджэння, каханая! 🎂" : "Я тебя люблю, потому что ты — самое лучшее, что случилось со мной. С днём рождения, любимая! 🎂";
-            }
-
-            // 28 May - First "I love you"
-            if (month === 4 && day === 28) {
-                return currentLang === 'be' ? "Я цябе кахаю, таму што ў гэты дзень ты ўпершыню сказала мне гэтыя словы. ✨" : "Я тебя люблю, потому что в этот день ты впервые сказала мне эти слова. ✨";
-            }
-
-            // 3rd of every month - Monthly Anniversary reminder
-            if (day === 3) {
-                const startDate = new Date(2026, 1, 3);
-                const monthsDiff = (year - startDate.getFullYear()) * 12 + (month - startDate.getMonth());
-                if (monthsDiff > 0) {
-                    if (currentLang === 'be') {
-                        return `Я цябе кахаю, таму што мы ўжо ${monthsDiff} месяцаў разам! 🌹`;
-                    } else {
-                        let suffix = "месяцев";
-                        if (monthsDiff % 10 === 1 && monthsDiff % 100 !== 11) suffix = "месяц";
-                        else if ([2, 3, 4].includes(monthsDiff % 10) && ![12, 13, 14].includes(monthsDiff % 100)) suffix = "месяца";
-                        return `Я тебя люблю, потому что мы уже ${monthsDiff} ${suffix} вместе! 🌹`;
-                    }
-                }
-            }
-
-            // Holidays
-            const holidays = {
-                '0-1': { be: "З Новым годам! Няхай гэты год будзе нашым. ✨", ru: "С Новым годом! Пусть этот год будет нашим. ✨" },
-                '1-14': { be: "З днём Святога Валянціна! Кахаю цябе больш за ўсё. ❤️", ru: "С днём Святого Валентина! Люблю тебя больше всего. ❤️" },
-                '2-8': { be: "З 8 сакавіка! Ты маё самае прыгожае веснавое сонца. 💐", ru: "С 8 марта! Ты моё самое красивое весеннее солнце. 💐" }
-            };
-
-            const holiday = holidays[`${month}-${day}`];
-            if (holiday) return holiday[currentLang];
-
-            // Unique reason per day for 2027
             const startOf2027 = new Date(2027, 0, 1);
-            const dayOfYear = Math.floor((date - startOf2027) / (1000 * 60 * 60 * 24));
+            const current = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            current.setHours(0, 0, 0, 0);
 
-            if (reasons.length > 0) {
-                const reasonIndex = dayOfYear % reasons.length;
-                const reasonData = reasons[reasonIndex];
-                return typeof reasonData === 'object' ? reasonData[currentLang] : reasonData;
+            const diffTime = current - startOf2027;
+            const dayOfYear = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+            if (dayOfYear >= 0 && dayOfYear < reasons.length) {
+                const reasonData = reasons[dayOfYear];
+                return reasonData[currentLang] || (currentLang === 'be' ? "Я цябе кахаю!" : "Я тебя люблю!");
             }
 
-            return currentLang === 'be' ? "Я цябе кахаю!" : "Я люблю тебя!";
+            return currentLang === 'be' ? "Я цябе кахаю!" : "Я тебя люблю!";
         }
 
         init();
