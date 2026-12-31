@@ -1,777 +1,932 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="be">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="claude:viewport-fit-sides" content="cover">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="claude:viewport-fit-sides" content="cover" />
     <title>Kot Kalendar — Твой каляндар любові</title>
-    <meta name="claude:search" content="Сайт-каляндар для каханай дзяўчыны з штодзённымі прычынамі любові. Адрыўны каляндар, архіў мінулых дат і FAQ аб праекце.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <meta
+      name="claude:search"
+      content="Сайт-каляндар для каханай дзяўчыны з штодзённымі прычынамі любові. Адрыўны каляндар, архіў мінулых дат і FAQ аб праекце."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+      rel="stylesheet"
+    />
     <style>
-        /*
+      /*
            Design Plan:
            - Color: Soft Pastel Pink (#fff0f3), Deep Rose (#ff4d6d), Charcoal (#2b2d42), Paper White (#fdfffc)
            - Type: 'Caveat' for handwriting/personal feel, 'Montserrat' for UI elements
            - Layout: Centered "Tear-off" calendar aesthetic with a clean navigation bar
         */
 
-        :root {
-            --bg-color: #fff0f3;
-            --text-color: #2b2d42;
-            --accent-color: #ff4d6d;
-            --paper-color: #fdfffc;
-            --shadow-color: rgba(0, 0, 0, 0.1);
-            --locked-color: #dee2e6;
-            color-scheme: light;
-        }
+      :root {
+        --bg-color: #fff0f3;
+        --text-color: #2b2d42;
+        --accent-color: #ff4d6d;
+        --paper-color: #fdfffc;
+        --shadow-color: rgba(0, 0, 0, 0.1);
+        --locked-color: #dee2e6;
+        color-scheme: light;
+      }
 
-        body.dark-mode {
-            --bg-color: #1a1a1a;
-            --text-color: #f8f9fa;
-            --accent-color: #ff758f;
-            --paper-color: #2d2d2d;
-            --shadow-color: rgba(0, 0, 0, 0.4);
-            --locked-color: #495057;
-            color-scheme: dark;
-        }
+      body.dark-mode {
+        --bg-color: #1a1a1a;
+        --text-color: #f8f9fa;
+        --accent-color: #ff758f;
+        --paper-color: #2d2d2d;
+        --shadow-color: rgba(0, 0, 0, 0.4);
+        --locked-color: #495057;
+        color-scheme: dark;
+      }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-        body {
-            font-family: 'Montserrat', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
+      body {
+        font-family: "Montserrat", sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        transition:
+          background-color 0.3s ease,
+          color 0.3s ease;
+      }
 
-        /* Debug Tools */
-        #debug-tools {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: var(--paper-color);
-            padding: 10px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px var(--shadow-color);
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            font-size: 12px;
-            border: 1px solid var(--accent-color);
-        }
-        #debug-tools input {
-            padding: 5px;
-            border: 1px solid var(--accent-color);
-            border-radius: 4px;
-            background: var(--bg-color);
-            color: var(--text-color);
-        }
-        #debug-tools button {
-            background: var(--accent-color);
-            color: white;
-            border: none;
-            padding: 5px;
-            border-radius: 4px;
-            cursor: pointer;
-        }
+      /* Debug Tools */
+      #debug-tools {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: var(--paper-color);
+        padding: 10px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px var(--shadow-color);
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 12px;
+        border: 1px solid var(--accent-color);
+      }
+      #debug-tools input {
+        padding: 5px;
+        border: 1px solid var(--accent-color);
+        border-radius: 4px;
+        background: var(--bg-color);
+        color: var(--text-color);
+      }
+      #debug-tools button {
+        background: var(--accent-color);
+        color: white;
+        border: none;
+        padding: 5px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
 
-        header {
-            padding-block: 1.5rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1.2rem;
-            position: sticky;
-            top: env(safe-area-inset-top, 0px);
-            z-index: 100;
-            background: var(--bg-color);
-            box-shadow: 0 2px 10px var(--shadow-color);
+      header {
+        padding-block: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.2rem;
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 100;
+        background: var(--bg-color);
+        box-shadow: 0 2px 10px var(--shadow-color);
+      }
+
+      .controls {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .btn-circle {
+        background: var(--paper-color);
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        box-shadow: 0 2px 5px var(--shadow-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        transition: all 0.2s;
+        color: var(--text-color);
+      }
+
+      .btn-circle:hover {
+        transform: scale(1.1);
+        color: var(--accent-color);
+      }
+
+      nav {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      nav a {
+        text-decoration: none;
+        color: var(--text-color);
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.5rem 1.2rem;
+        border-radius: 20px;
+        transition: all 0.2s ease;
+        background: transparent;
+      }
+
+      nav a:hover,
+      nav a.active {
+        color: var(--accent-color);
+        background-color: var(--paper-color);
+        box-shadow: 0 4px 10px var(--shadow-color);
+      }
+
+      main {
+        flex-grow: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 0 4rem 0;
+      }
+
+      /* Tear-off Calendar Animation */
+      .calendar-container {
+        position: relative;
+        width: 320px;
+        height: 420px;
+        perspective: 1000px;
+      }
+
+      .calendar-page {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-color: var(--paper-color);
+        border-radius: 12px;
+        box-shadow: 0 15px 40px var(--shadow-color);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow: hidden;
+        transform-origin: top center;
+      }
+
+      .page-top {
+        width: 100%;
+        height: 60px;
+        background-color: var(--accent-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-weight: 700;
+        font-size: 1.2rem;
+        position: relative;
+      }
+
+      .page-top::after {
+        content: "";
+        position: absolute;
+        bottom: -5px;
+        left: 0;
+        right: 0;
+        height: 10px;
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), transparent);
+      }
+
+      .page-content {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .date-number {
+        font-size: 5.5rem;
+        font-weight: 900;
+        color: var(--accent-color);
+        line-height: 1;
+      }
+
+      .date-month {
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin-bottom: 2rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      .reason-text {
+        font-family: "Caveat", cursive;
+        font-size: 1.8rem;
+        line-height: 1.2;
+        color: var(--text-color);
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.8s ease 0.5s;
+      }
+
+      .reason-text.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Animation Classes */
+      .tear-off {
+        animation: tearOff 1.2s forwards cubic-bezier(0.5, 0, 0.5, 1);
+      }
+
+      @keyframes tearOff {
+        0% {
+          transform: rotateX(0deg) translateY(0);
+          opacity: 1;
         }
-
-        .controls {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
+        30% {
+          transform: rotateX(-20deg) translateY(10px);
         }
-
-        .btn-circle {
-            background: var(--paper-color);
-            border: none;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            cursor: pointer;
-            box-shadow: 0 2px 5px var(--shadow-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            transition: all 0.2s;
-            color: var(--text-color);
+        100% {
+          transform: rotateX(-110deg) translateY(600px);
+          opacity: 0;
         }
+      }
 
-        .btn-circle:hover {
-            transform: scale(1.1);
-            color: var(--accent-color);
-        }
+      /* Archive Grid */
+      #archive-view,
+      #faq-view {
+        width: 100%;
+        max-width: 1200px;
+        padding: 2rem;
+        display: none;
+        margin: 0 auto;
+      }
 
-        nav {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
+      .archive-controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
 
-        nav a {
-            text-decoration: none;
-            color: var(--text-color);
-            font-weight: 600;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            padding: 0.5rem 1.2rem;
-            border-radius: 20px;
-            transition: all 0.2s ease;
-            background: transparent;
-        }
+      .btn-nav {
+        background: var(--paper-color);
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: 0 2px 5px var(--shadow-color);
+        color: var(--accent-color);
+        font-weight: 700;
+      }
 
-        nav a:hover, nav a.active {
-            color: var(--accent-color);
-            background-color: var(--paper-color);
-            box-shadow: 0 4px 10px var(--shadow-color);
-        }
+      .archive-months-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+      }
 
-        main {
-            flex-grow: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem 0 4rem 0;
-        }
+      .month-container {
+        background: var(--paper-color);
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px var(--shadow-color);
+      }
 
-        /* Tear-off Calendar Animation */
-        .calendar-container {
-            position: relative;
-            width: 320px;
-            height: 420px;
-            perspective: 1000px;
-        }
+      .month-name {
+        text-align: center;
+        font-weight: 700;
+        color: var(--accent-color);
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
 
-        .calendar-page {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            background-color: var(--paper-color);
-            border-radius: 12px;
-            box-shadow: 0 15px 40px var(--shadow-color);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            overflow: hidden;
-            transform-origin: top center;
-        }
+      .archive-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+      }
 
-        .page-top {
-            width: 100%;
-            height: 60px;
-            background-color: var(--accent-color);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: white;
-            font-weight: 700;
-            font-size: 1.2rem;
-            position: relative;
-        }
+      .weekday-label {
+        text-align: center;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--text-color);
+        opacity: 0.5;
+        padding-bottom: 5px;
+      }
 
-        .page-top::after {
-            content: "";
-            position: absolute;
-            bottom: -5px;
-            left: 0;
-            right: 0;
-            height: 10px;
-            background: linear-gradient(to bottom, rgba(0,0,0,0.1), transparent);
-        }
+      .archive-day {
+        aspect-ratio: 1;
+        background-color: var(--bg-color);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+      }
 
-        .page-content {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 2rem;
-            text-align: center;
-        }
+      .archive-day.future {
+        background-color: var(--locked-color);
+        opacity: 0.5;
+        cursor: not-allowed;
+        color: transparent;
+        text-shadow: 0 0 5px var(--text-color);
+      }
 
-        .date-number {
-            font-size: 5.5rem;
-            font-weight: 900;
-            color: var(--accent-color);
-            line-height: 1;
-        }
+      .archive-day.future::after {
+        content: "🔒";
+        position: absolute;
+        font-size: 0.6rem;
+        bottom: 2px;
+        right: 2px;
+        opacity: 0.8;
+      }
 
-        .date-month {
-            font-size: 1.4rem;
-            font-weight: 600;
-            margin-bottom: 2rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-        }
+      .archive-day:not(.future):hover {
+        transform: scale(1.1);
+        color: var(--accent-color);
+        z-index: 1;
+      }
 
-        .reason-text {
-            font-family: 'Caveat', cursive;
-            font-size: 1.8rem;
-            line-height: 1.2;
-            color: var(--text-color);
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.8s ease 0.5s;
-        }
+      /* FAQ Styling */
+      .faq-item {
+        background: var(--paper-color);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 15px var(--shadow-color);
+      }
 
-        .reason-text.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
+      .faq-item h3 {
+        color: var(--accent-color);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
 
-        /* Animation Classes */
-        .tear-off {
-            animation: tearOff 1.2s forwards cubic-bezier(0.5, 0, 0.5, 1);
-        }
+      .view-title {
+        font-size: 2.2rem;
+        text-align: center;
+        margin-bottom: 2rem;
+        color: var(--accent-color);
+        font-weight: 800;
+      }
 
-        @keyframes tearOff {
-            0% { transform: rotateX(0deg) translateY(0); opacity: 1; }
-            30% { transform: rotateX(-20deg) translateY(10px); }
-            100% { transform: rotateX(-110deg) translateY(600px); opacity: 0; }
-        }
+      /* Modal */
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 20px;
+        backdrop-filter: blur(4px);
+      }
 
-        /* Archive Grid */
-        #archive-view, #faq-view {
-            width: 100%;
-            max-width: 1200px;
-            padding: 2rem;
-            display: none;
-            margin: 0 auto;
-        }
+      .modal-content {
+        background: var(--paper-color);
+        padding: 3rem;
+        border-radius: 24px;
+        max-width: 500px;
+        width: 100%;
+        text-align: center;
+        position: relative;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
 
-        .archive-controls {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
+      .close-modal {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 1.5rem;
+        cursor: pointer;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: var(--bg-color);
+      }
 
-        .btn-nav {
-            background: var(--paper-color);
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 10px;
-            cursor: pointer;
-            box-shadow: 0 2px 5px var(--shadow-color);
-            color: var(--accent-color);
-            font-weight: 700;
-        }
-
-        .archive-months-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 2rem;
-        }
-
-        .month-container {
-            background: var(--paper-color);
-            padding: 1.5rem;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px var(--shadow-color);
-        }
-
-        .month-name {
-            text-align: center;
-            font-weight: 700;
-            color: var(--accent-color);
-            margin-bottom: 1rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-        }
-
-        .archive-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 8px;
-        }
-
-        .weekday-label {
-            text-align: center;
-            font-size: 0.7rem;
-            font-weight: 700;
-            color: var(--text-color);
-            opacity: 0.5;
-            padding-bottom: 5px;
-        }
-
-        .archive-day {
-            aspect-ratio: 1;
-            background-color: var(--bg-color);
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            position: relative;
-        }
-
-        .archive-day.future {
-            /* Блок временно снят для тестирования */
-            cursor: pointer;
-            opacity: 1;
-        }
-
-        .archive-day.future::after {
-            content: "";
-        }
-
-        .archive-day:not(.future):hover {
-            transform: scale(1.1);
-            color: var(--accent-color);
-            z-index: 1;
-        }
-
-        /* FAQ Styling */
-        .faq-item {
-            background: var(--paper-color);
-            padding: 1.5rem;
-            border-radius: 12px;
-            margin-bottom: 1rem;
-            box-shadow: 0 4px 15px var(--shadow-color);
-        }
-
-        .faq-item h3 {
-            color: var(--accent-color);
-            margin-bottom: 0.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .view-title {
-            font-size: 2.2rem;
-            text-align: center;
-            margin-bottom: 2rem;
-            color: var(--accent-color);
-            font-weight: 800;
-        }
-
-        /* Modal */
-        .modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.7);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 20px;
-            backdrop-filter: blur(4px);
-        }
-
-        .modal-content {
-            background: var(--paper-color);
-            padding: 3rem;
-            border-radius: 24px;
-            max-width: 500px;
-            width: 100%;
-            text-align: center;
-            position: relative;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-        }
-
-        .close-modal {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            font-size: 1.5rem;
-            cursor: pointer;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: var(--bg-color);
-        }
-
-        [hidden] { display: none !important; }
-
+      [hidden] {
+        display: none !important;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <header>
-        <div class="controls">
-            <button class="btn-circle" id="theme-toggle" title="Змяніць тэму">🌙</button>
-            <button class="btn-circle" id="lang-toggle" title="Змяніць мову">BE</button>
-        </div>
-        <nav>
-            <a href="#home" id="nav-home" class="active" data-i18n="navHome">Галоўная</a>
-            <a href="#archive" id="nav-archive" data-i18n="navArchive">Архіў</a>
-            <a href="#faq" id="nav-faq" data-i18n="navFaq">Аб праекце</a>
-        </nav>
+      <div class="controls">
+        <button class="btn-circle" id="theme-toggle" title="Змяніць тэму">
+          🌙
+        </button>
+        <button class="btn-circle" id="lang-toggle" title="Змяніць мову">
+          BE
+        </button>
+      </div>
+      <nav>
+        <a href="#home" id="nav-home" class="active" data-i18n="navHome"
+          >Галоўная</a
+        >
+        <a href="#archive" id="nav-archive" data-i18n="navArchive">Архіў</a>
+        <a href="#faq" id="nav-faq" data-i18n="navFaq">Аб праекце</a>
+      </nav>
     </header>
 
     <main>
-        <!-- Home View: Tear-off Calendar -->
-        <div id="home-view">
-            <div class="calendar-container">
-                <!-- Yesterday's page (to be torn off) -->
-                <div id="yesterday-page" class="calendar-page" style="z-index: 2; display: none;">
-                    <div class="page-top" id="y-month-name">СНЕЖАНЬ</div>
-                    <div class="page-content">
-                        <div class="date-number" id="y-date-number">29</div>
-                        <div class="date-month" data-i18n="yesterday">УЧОРА</div>
-                    </div>
-                </div>
-
-                <!-- Today's page -->
-                <div id="today-page" class="calendar-page" style="z-index: 1;">
-                    <div class="page-top" id="t-month-name">СНЕЖАНЬ</div>
-                    <div class="page-content">
-                        <div class="date-number" id="t-date-number">30</div>
-                        <div class="date-month" data-i18n="today">СЁННЯ</div>
-                        <div id="reason-display" class="reason-text">Ты — маё самае вялікае шчасце.</div>
-                    </div>
-                </div>
+      <!-- Home View: Tear-off Calendar -->
+      <div id="home-view">
+        <div class="calendar-container">
+          <!-- Yesterday's page (to be torn off) -->
+          <div
+            id="yesterday-page"
+            class="calendar-page"
+            style="z-index: 2; display: none"
+          >
+            <div class="page-top" id="y-month-name">СНЕЖАНЬ</div>
+            <div class="page-content">
+              <div class="date-number" id="y-date-number">29</div>
+              <div class="date-month" data-i18n="yesterday">УЧОРА</div>
             </div>
-        </div>
+          </div>
 
-        <!-- Archive View -->
-        <div id="archive-view">
-            <h2 class="view-title" data-i18n="archiveTitle">Нашы моманты</h2>
-            <div class="archive-controls">
-                <h3 id="current-year-display">2027</h3>
+          <!-- Today's page -->
+          <div id="today-page" class="calendar-page" style="z-index: 1">
+            <div class="page-top" id="t-month-name">СНЕЖАНЬ</div>
+            <div class="page-content">
+              <div class="date-number" id="t-date-number">30</div>
+              <div class="date-month" data-i18n="today">СЁННЯ</div>
+              <div id="reason-display" class="reason-text">
+                Ты — маё самае вялікае шчасце.
+              </div>
             </div>
-            <div class="archive-months-grid" id="archive-months-grid"></div>
+          </div>
         </div>
+      </div>
 
-        <!-- FAQ View -->
-        <div id="faq-view">
-            <h2 class="view-title" data-i18n="faqTitle">Чаму гэты сайт?</h2>
-            <div class="faq-list">
-                <div class="faq-item">
-                    <h3 data-i18n="faq1Title">❤️ Клопат</h3>
-                    <p data-i18n="faq1Text">Я хачу, каб кожная твая раніца пачыналася з нечага прыемнага і асабістага.</p>
-                </div>
-                <div class="faq-item">
-                    <h3 data-i18n="faq2Title">✨ Любоў</h3>
-                    <p data-i18n="faq2Text">Прычын, чаму я цябе кахаю — бясконцасць, але тут я буду нагадваць пра іх кожны дзень.</p>
-                </div>
-                <div class="faq-item">
-                    <h3 data-i18n="faq3Title">📅 Увага</h3>
-                    <p data-i18n="faq3Text">Гэты каляндар — сімвал таго, што я шаную кожны дзень, праведзены разам.</p>
-                </div>
-                <div class="faq-item">
-                    <h3 data-i18n="faq4Title">📸 Памяць</h3>
-                    <p data-i18n="faq4Text">Ты заўсёды зможаш вярнуцца ў архіў і перачытаць тыя словы, што я табе казаў.</p>
-                </div>
-                <div class="faq-item">
-                    <h3 data-i18n="faq5Title">🎁 Сюрпрыз</h3>
-                    <p data-i18n="faq5Text">Ніколі не ведаеш, какая прычына чакае цябе заўтра. Няхай гэта будзе маленькай інтрыгай.</p>
-                </div>
-            </div>
+      <!-- Archive View -->
+      <div id="archive-view">
+        <h2 class="view-title" data-i18n="archiveTitle">Нашы моманты</h2>
+        <div class="archive-controls">
+          <h3 id="current-year-display">2027</h3>
         </div>
+        <div class="archive-months-grid" id="archive-months-grid"></div>
+      </div>
+
+      <!-- FAQ View -->
+      <div id="faq-view">
+        <h2 class="view-title" data-i18n="faqTitle">Чаму гэты сайт?</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3 data-i18n="faq1Title">❤️ Клопат</h3>
+            <p data-i18n="faq1Text">
+              Я хачу, каб кожная твая раніца пачыналася з нечага прыемнага і
+              асабістага.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3 data-i18n="faq2Title">✨ Любоў</h3>
+            <p data-i18n="faq2Text">
+              Прычын, чаму я цябе кахаю — бясконцасць, але тут я буду нагадваць
+              пра іх кожны дзень.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3 data-i18n="faq3Title">📅 Увага</h3>
+            <p data-i18n="faq3Text">
+              Гэты каляндар — сімвал таго, што я шаную кожны дзень, праведзены
+              разам.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3 data-i18n="faq4Title">📸 Памяць</h3>
+            <p data-i18n="faq4Text">
+              Ты заўсёды зможаш вярнуцца ў архіў і перачытаць тыя словы, што я
+              табе казаў.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3 data-i18n="faq5Title">🎁 Сюрпрыз</h3>
+            <p data-i18n="faq5Text">
+              Ніколі не ведаеш, какая прычына чакае цябе заўтра. Няхай гэта
+              будзе маленькай інтрыгай.
+            </p>
+          </div>
+        </div>
+      </div>
     </main>
 
     <!-- Debug Tools -->
-    <div id="debug-tools" style="display: none;">
-        <label>Тест даты:</label>
-        <input type="date" id="debug-date" value="2027-01-01">
-        <button id="debug-apply">Применить</button>
-        <button id="debug-reset">Сброс</button>
+    <div id="debug-tools" style="display: none">
+      <label>Тест даты:</label>
+      <input type="date" id="debug-date" value="2027-01-01" />
+      <button id="debug-apply">Применить</button>
+      <button id="debug-reset">Сброс</button>
     </div>
 
     <!-- Modal for Archive Details -->
     <div id="archive-modal" class="modal">
-        <div class="modal-content">
-            <span class="close-modal">&times;</span>
-            <div id="modal-date" style="font-weight: 700; color: var(--accent-color); margin-bottom: 1rem;"></div>
-            <div id="modal-reason" class="reason-text visible" style="opacity: 1; transform: none;"></div>
-        </div>
+      <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <div
+          id="modal-date"
+          style="
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+          "
+        ></div>
+        <div
+          id="modal-reason"
+          class="reason-text visible"
+          style="opacity: 1; transform: none"
+        ></div>
+      </div>
     </div>
 
     <!-- ПОДКЛЮЧАЕМ ДАННЫЕ КАК СКРИПТ (обход CORS) -->
     <script src="reasons.js"></script>
 
     <script>
-        const i18n = {
-            be: {
-                navHome: "Галоўная",
-                navArchive: "Каляндар",
-                navFaq: "Навошта гэта",
-                yesterday: "УЧОРА",
-                today: "СЁННЯ",
-                archiveTitle: "Нашы моманты",
-                faqTitle: "Навошта гэта?",
-                faq1Title: "❤️ Клопат",
-                faq1Text: "Я хачу, каб кожная твая раніца пачыналася з нечага приятнага і асабістага.",
-                faq2Title: "✨ Любоў",
-                faq2Text: "Прычын, чаму я цябе кахаю — бясконцасць, але тут я буду нагадваць пра іх кожны дзень.",
-                faq3Title: "📅 Увага",
-                faq3Text: "Гэты каляндар — сімвал таго, што я шаную кожны дзень, праведзены разам.",
-                faq4Title: "📸 Памяць",
-                faq4Text: "Ты заўсёды зможаш вярнуцца ў архіў і перачытаць тыя словы, што я табе казаў.",
-                faq5Title: "🎁 Сюрпрайз",
-                faq5Text: "Ніколі не ведаеш, якая прычына чакае цябе заўтра. Няхай гэта будзе маленькай інтрыгай.",
-                months: ["Студзень", "Люты", "Сакавік", "Красавік", "Травень", "Чэрвень", "Ліпень", "Жнівень", "Верасень", "Кастрычнік", "Лістапад", "Снежань"],
-                monthsGenitive: ["студзеня", "лютага", "сакавіка", "красавіка", "траўня", "чэрвеня", "ліпеня", "жніўня", "верасня", "кастрычніка", "лістапада", "снежня"],
-                weekdays: ["Пн", "Ат", "Ср", "Чц", "Пт", "Сб", "Нд"]
-            },
-            ru: {
-                navHome: "Главная",
-                navArchive: "Календарь",
-                navFaq: "Зачем это",
-                yesterday: "ВЧЕРА",
-                today: "СЕГОДНЯ",
-                archiveTitle: "Наши моменты",
-                faqTitle: "Зачем это?",
-                faq1Title: "❤️ Забота",
-                faq1Text: "Я хочу, чтобы каждое твое утро начиналось с чего-то приятного и личного.",
-                faq2Title: "✨ Любовь",
-                faq2Text: "Причин, почему я тебя люблю — бесконечность, но здесь я буду напоминать о них каждый день.",
-                faq3Title: "📅 Внимание",
-                faq3Text: "Этот календарь — символ того, что я ценю каждый день, проведенный вместе.",
-                faq4Title: "📸 Память",
-                faq4Text: "Ты всегда сможешь вернуться в архив и перечитать те слова, что я тебе говорил.",
-                faq5Title: "🎁 Сюрприз",
-                faq5Text: "Никогда не знаешь, какая причина ждет тебя завтра. Пусть это будет маленькой интригой.",
-                months: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"],
-                monthsGenitive: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
-                weekdays: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
-            }
+      const i18n = {
+        be: {
+          navHome: "Галоўная",
+          navArchive: "Каляндар",
+          navFaq: "Навошта гэта",
+          yesterday: "УЧОРА",
+          today: "СЁННЯ",
+          archiveTitle: "Нашы моманты",
+          faqTitle: "Навошта гэта?",
+          faq1Title: "❤️ Клопат",
+          faq1Text:
+            "Я хачу, каб кожная твая раніца пачыналася з нечага прыемнага і асабістага.",
+          faq2Title: "✨ Любоў",
+          faq2Text:
+            "Прычын, чаму я цябе кахаю — бясконцасць, але тут я буду нагадваць пра іх кожны дзень.",
+          faq3Title: "📅 Увага",
+          faq3Text:
+            "Гэты каляндар — сімвал таго, што я шаную кожны дзень, праведзены разам.",
+          faq4Title: "📸 Памяць",
+          faq4Text:
+            "Ты заўсёды зможаш вярнуцца ў архіў і перачытаць тыя словы, што я табе казаў.",
+          faq5Title: "🎁 Сюрпрайз",
+          faq5Text:
+            "Ніколі не ведаеш, якая прычына чакае цябе заўтра. Няхай гэта будзе маленькай інтрыгай.",
+          months: [
+            "Студзень",
+            "Люты",
+            "Сакавік",
+            "Красавік",
+            "Травень",
+            "Чэрвень",
+            "Ліпень",
+            "Жнівень",
+            "Верасень",
+            "Кастрычнік",
+            "Лістапад",
+            "Снежань",
+          ],
+          monthsGenitive: [
+            "студзеня",
+            "лютага",
+            "сакавіка",
+            "красавіка",
+            "траўня",
+            "чэрвеня",
+            "ліпеня",
+            "жніўня",
+            "верасня",
+            "кастрычніка",
+            "лістапада",
+            "снежня",
+          ],
+          weekdays: ["Пн", "Ат", "Ср", "Чц", "Пт", "Сб", "Нд"],
+        },
+        ru: {
+          navHome: "Главная",
+          navArchive: "Календарь",
+          navFaq: "Зачем это",
+          yesterday: "ВЧЕРА",
+          today: "СЕГОДНЯ",
+          archiveTitle: "Наши моменты",
+          faqTitle: "Зачем это?",
+          faq1Title: "❤️ Забота",
+          faq1Text:
+            "Я хочу, чтобы каждое твое утро начиналось с чего-то приятного и личного.",
+          faq2Title: "✨ Любовь",
+          faq2Text:
+            "Причин, почему я тебя люблю — бесконечность, но здесь я буду напоминать о них каждый день.",
+          faq3Title: "📅 Внимание",
+          faq3Text:
+            "Этот календарь — символ того, что я ценю каждый день, проведенный вместе.",
+          faq4Title: "📸 Память",
+          faq4Text:
+            "Ты всегда сможешь вернуться в архив и перечитать те слова, что я тебе говорил.",
+          faq5Title: "🎁 Сюрприз",
+          faq5Text:
+            "Никогда не знаешь, какая причина ждет тебя завтра. Пусть это будет маленькой интригой.",
+          months: [
+            "Январь",
+            "Февраль",
+            "Март",
+            "Апрель",
+            "Май",
+            "Июнь",
+            "Июль",
+            "Август",
+            "Сентябрь",
+            "Октябрь",
+            "Ноябрь",
+            "Декабрь",
+          ],
+          monthsGenitive: [
+            "января",
+            "февраля",
+            "марта",
+            "апреля",
+            "мая",
+            "июня",
+            "июля",
+            "августа",
+            "сентября",
+            "октября",
+            "ноября",
+            "декабря",
+          ],
+          weekdays: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
+        },
+      };
+
+      let currentLang = localStorage.getItem("lang");
+      if (currentLang !== "be" && currentLang !== "ru") currentLang = "be";
+
+      let currentTheme = localStorage.getItem("theme");
+      if (currentTheme !== "light" && currentTheme !== "dark")
+        currentTheme = "light";
+
+      let currentViewYear = 2027;
+
+      function init() {
+        applyTheme(currentTheme);
+        applyLang(currentLang);
+        setupNavigation();
+
+        document.getElementById("theme-toggle").onclick = (e) => {
+          e.preventDefault();
+          currentTheme = currentTheme === "light" ? "dark" : "light";
+          applyTheme(currentTheme);
         };
 
-        let currentLang = localStorage.getItem('lang');
-        if (currentLang !== 'be' && currentLang !== 'ru') currentLang = 'be';
+        document.getElementById("lang-toggle").onclick = (e) => {
+          e.preventDefault();
+          currentLang = currentLang === "be" ? "ru" : "be";
+          applyLang(currentLang);
+        };
 
-        let currentTheme = localStorage.getItem('theme');
-        if (currentTheme !== 'light' && currentTheme !== 'dark') currentTheme = 'light';
+        document.querySelector(".close-modal").onclick = () => {
+          document.getElementById("archive-modal").style.display = "none";
+        };
+        window.onclick = (e) => {
+          if (e.target == document.getElementById("archive-modal")) {
+            document.getElementById("archive-modal").style.display = "none";
+          }
+        };
 
-        let currentViewYear = 2027;
+        document.getElementById("debug-apply").onclick = () => {
+          handleCurrentDate();
+          renderArchive();
+        };
+        document.getElementById("debug-reset").onclick = () => {
+          document.getElementById("debug-date").value = "";
+          handleCurrentDate();
+          renderArchive();
+        };
 
-        function init() {
-            applyTheme(currentTheme);
-            applyLang(currentLang);
-            setupNavigation();
+        // Данные уже в переменной reasons из файла reasons.js
+        handleCurrentDate();
+        renderArchive();
+      }
 
-            document.getElementById('theme-toggle').onclick = (e) => {
-                e.preventDefault();
-                currentTheme = currentTheme === 'light' ? 'dark' : 'light';
-                applyTheme(currentTheme);
-            };
-
-            document.getElementById('lang-toggle').onclick = (e) => {
-                e.preventDefault();
-                currentLang = currentLang === 'be' ? 'ru' : 'be';
-                applyLang(currentLang);
-            };
-
-            document.querySelector('.close-modal').onclick = () => {
-                document.getElementById('archive-modal').style.display = 'none';
-            };
-            window.onclick = (e) => {
-                if (e.target == document.getElementById('archive-modal')) {
-                    document.getElementById('archive-modal').style.display = 'none';
-                }
-            };
-
-            document.getElementById('debug-apply').onclick = () => {
-                handleCurrentDate();
-                renderArchive();
-            };
-            document.getElementById('debug-reset').onclick = () => {
-                document.getElementById('debug-date').value = '';
-                handleCurrentDate();
-                renderArchive();
-            };
-
-            // Данные уже в переменной reasons из файла reasons.js
-            handleCurrentDate();
-            renderArchive();
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          document.body.classList.add("dark-mode");
+        } else {
+          document.body.classList.remove("dark-mode");
         }
+        document.getElementById("theme-toggle").innerText =
+          theme === "light" ? "🌙" : "☀️";
+        localStorage.setItem("theme", theme);
+      }
 
-        function applyTheme(theme) {
-            if (theme === 'dark') {
-                document.body.classList.add('dark-mode');
+      function applyLang(lang) {
+        currentLang = lang;
+        localStorage.setItem("lang", lang);
+        document.getElementById("lang-toggle").innerText = lang.toUpperCase();
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (i18n[lang][key]) {
+            el.innerText = i18n[lang][key];
+          }
+        });
+
+        handleCurrentDate();
+        renderArchive();
+      }
+
+      function setupNavigation() {
+        const updateView = () => {
+          const hash = window.location.hash || "#home";
+          document
+            .querySelectorAll("main > div")
+            .forEach((div) => (div.style.display = "none"));
+          document
+            .querySelectorAll("nav a")
+            .forEach((a) => a.classList.remove("active"));
+
+          const viewId = hash.replace("#", "") + "-view";
+          const view = document.getElementById(viewId);
+          if (view) {
+            view.style.display = hash === "#home" ? "flex" : "block";
+            if (hash === "#home") view.style.justifyContent = "center";
+          }
+
+          const navLink = document.getElementById(
+            "nav-" + hash.replace("#", ""),
+          );
+          if (navLink) navLink.classList.add("active");
+        };
+        window.addEventListener("hashchange", updateView);
+        updateView();
+      }
+
+      function handleCurrentDate() {
+        const debugInput = document.getElementById("debug-date").value;
+        const now = debugInput ? new Date(debugInput) : new Date();
+        const todayStr = now.toISOString().split("T")[0];
+        const lastVisit = localStorage.getItem("lastVisit");
+
+        document.getElementById("t-date-number").innerText = now.getDate();
+        document.getElementById("t-month-name").innerText =
+          i18n[currentLang].months[now.getMonth()].toUpperCase();
+
+        const reason = getReasonForDate(now);
+        const display = document.getElementById("reason-display");
+        display.innerText = reason;
+
+        if (!lastVisit || lastVisit !== todayStr) {
+          const yesterday = new Date(now);
+          yesterday.setDate(now.getDate() - 1);
+
+          const yPage = document.getElementById("yesterday-page");
+          document.getElementById("y-date-number").innerText =
+            yesterday.getDate();
+          document.getElementById("y-month-name").innerText =
+            i18n[currentLang].months[yesterday.getMonth()].toUpperCase();
+
+          yPage.style.display = "flex";
+          setTimeout(() => {
+            yPage.classList.add("tear-off");
+            setTimeout(() => {
+              display.classList.add("visible");
+              localStorage.setItem("lastVisit", todayStr);
+            }, 800);
+          }, 1000);
+        } else {
+          display.classList.add("visible");
+        }
+      }
+
+      function renderArchive() {
+        const monthsGrid = document.getElementById("archive-months-grid");
+        if (!monthsGrid) return;
+        monthsGrid.innerHTML = "";
+        document.getElementById("current-year-display").innerText =
+          currentViewYear;
+
+        const debugInput = document.getElementById("debug-date").value;
+        const now = debugInput ? new Date(debugInput) : new Date();
+        const langData = i18n[currentLang];
+
+        for (let m = 0; m < 12; m++) {
+          const container = document.createElement("div");
+          container.className = "month-container";
+
+          const name = document.createElement("div");
+          name.className = "month-name";
+          name.innerText = langData.months[m];
+          container.appendChild(name);
+
+          const grid = document.createElement("div");
+          grid.className = "archive-grid";
+
+          langData.weekdays.forEach((wd) => {
+            const label = document.createElement("div");
+            label.className = "weekday-label";
+            label.innerText = wd;
+            grid.appendChild(label);
+          });
+
+          const firstDay = new Date(currentViewYear, m, 1);
+          let startDay = firstDay.getDay() - 1;
+          if (startDay === -1) startDay = 6;
+
+          for (let i = 0; i < startDay; i++)
+            grid.appendChild(document.createElement("div"));
+
+          const daysInMonth = new Date(currentViewYear, m + 1, 0).getDate();
+          for (let i = 1; i <= daysInMonth; i++) {
+            const dayDate = new Date(currentViewYear, m, i);
+            const dayEl = document.createElement("div");
+            dayEl.className = "archive-day";
+            dayEl.innerText = i;
+
+            if (dayDate > now) {
+              dayEl.classList.add("future");
             } else {
-                document.body.classList.remove('dark-mode');
-            }
-            document.getElementById('theme-toggle').innerText = theme === 'light' ? '🌙' : '☀️';
-            localStorage.setItem('theme', theme);
-        }
-
-        function applyLang(lang) {
-            currentLang = lang;
-            localStorage.setItem('lang', lang);
-            document.getElementById('lang-toggle').innerText = lang.toUpperCase();
-
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (i18n[lang][key]) {
-                    el.innerText = i18n[lang][key];
-                }
-            });
-
-            handleCurrentDate();
-            renderArchive();
-        }
-
-        function setupNavigation() {
-            const updateView = () => {
-                const hash = window.location.hash || '#home';
-                document.querySelectorAll('main > div').forEach(div => div.style.display = 'none');
-                document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
-
-                const viewId = hash.replace('#', '') + '-view';
-                const view = document.getElementById(viewId);
-                if (view) {
-                    view.style.display = hash === '#home' ? 'flex' : 'block';
-                    if (hash === '#home') view.style.justifyContent = 'center';
-                }
-
-                const navLink = document.getElementById('nav-' + hash.replace('#', ''));
-                if (navLink) navLink.classList.add('active');
-            };
-            window.addEventListener('hashchange', updateView);
-            updateView();
-        }
-
-        function handleCurrentDate() {
-            const debugInput = document.getElementById('debug-date').value;
-            const now = debugInput ? new Date(debugInput) : new Date();
-            const todayStr = now.toISOString().split('T')[0];
-            const lastVisit = localStorage.getItem('lastVisit');
-
-            document.getElementById('t-date-number').innerText = now.getDate();
-            document.getElementById('t-month-name').innerText = i18n[currentLang].months[now.getMonth()].toUpperCase();
-
-            const reason = getReasonForDate(now);
-            const display = document.getElementById('reason-display');
-            display.innerText = reason;
-
-            if (!lastVisit || lastVisit !== todayStr) {
-                const yesterday = new Date(now);
-                yesterday.setDate(now.getDate() - 1);
-
-                const yPage = document.getElementById('yesterday-page');
-                document.getElementById('y-date-number').innerText = yesterday.getDate();
-                document.getElementById('y-month-name').innerText = i18n[currentLang].months[yesterday.getMonth()].toUpperCase();
-
-                yPage.style.display = 'flex';
-                setTimeout(() => {
-                    yPage.classList.add('tear-off');
-                    setTimeout(() => {
-                        display.classList.add('visible');
-                        localStorage.setItem('lastVisit', todayStr);
-                    }, 800);
-                }, 1000);
-            } else {
-                display.classList.add('visible');
-            }
-        }
-
-        function renderArchive() {
-            const monthsGrid = document.getElementById('archive-months-grid');
-            if (!monthsGrid) return;
-            monthsGrid.innerHTML = '';
-            document.getElementById('current-year-display').innerText = currentViewYear;
-
-            const debugInput = document.getElementById('debug-date').value;
-            const now = debugInput ? new Date(debugInput) : new Date();
-            const langData = i18n[currentLang];
-
-            for (let m = 0; m < 12; m++) {
-                const container = document.createElement('div');
-                container.className = 'month-container';
-
-                const name = document.createElement('div');
-                name.className = 'month-name';
-                name.innerText = langData.months[m];
-                container.appendChild(name);
-
-                const grid = document.createElement('div');
-                grid.className = 'archive-grid';
-
-                langData.weekdays.forEach(wd => {
-                    const label = document.createElement('div');
-                    label.className = 'weekday-label';
-                    label.innerText = wd;
-                    grid.appendChild(label);
-                });
-
-                const firstDay = new Date(currentViewYear, m, 1);
-                let startDay = firstDay.getDay() - 1;
-                if (startDay === -1) startDay = 6;
-
-                for (let i = 0; i < startDay; i++) grid.appendChild(document.createElement('div'));
-
-                const daysInMonth = new Date(currentViewYear, m + 1, 0).getDate();
-                for (let i = 1; i <= daysInMonth; i++) {
-                    const dayDate = new Date(currentViewYear, m, i);
-                    const dayEl = document.createElement('div');
-                    dayEl.className = 'archive-day';
-                    dayEl.innerText = i;
-
-                    if (dayDate > now) dayEl.classList.add('future');
-                    dayEl.onclick = () => showReasonModal(dayDate);
-
-                    grid.appendChild(dayEl);
-                }
-                container.appendChild(grid);
-                monthsGrid.appendChild(container);
-            }
-        }
-
-        function showReasonModal(date) {
-            const reason = getReasonForDate(date);
-            const monthGenitive = i18n[currentLang].monthsGenitive[date.getMonth()];
-            document.getElementById('modal-date').innerText = `${date.getDate()} ${monthGenitive}`;
-            document.getElementById('modal-reason').innerText = reason;
-            document.getElementById('archive-modal').style.display = 'flex';
-        }
-
-        function getReasonForDate(date) {
-            // Если массив по какой-то причине не загрузился (хотя теперь он в js)
-            if (typeof reasons === 'undefined' || !reasons.length) {
-                return currentLang === 'be' ? "Памылка загрузкі прычын." : "Ошибка загрузки причин.";
+              dayEl.onclick = () => showReasonModal(dayDate);
             }
 
-            const startOf2027 = new Date(2027, 0, 1);
-            const current = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-            current.setHours(0, 0, 0, 0);
+            grid.appendChild(dayEl);
+          }
+          container.appendChild(grid);
+          monthsGrid.appendChild(container);
+        }
+      }
 
-            const diffTime = current - startOf2027;
-            const dayOfYear = Math.round(diffTime / (1000 * 60 * 60 * 24));
+      function showReasonModal(date) {
+        const reason = getReasonForDate(date);
+        const monthGenitive = i18n[currentLang].monthsGenitive[date.getMonth()];
+        document.getElementById("modal-date").innerText =
+          `${date.getDate()} ${monthGenitive}`;
+        document.getElementById("modal-reason").innerText = reason;
+        document.getElementById("archive-modal").style.display = "flex";
+      }
 
-            if (dayOfYear >= 0 && dayOfYear < reasons.length) {
-                const reasonData = reasons[dayOfYear];
-                return reasonData[currentLang] || (currentLang === 'be' ? "Я цябе кахаю!" : "Я тебя люблю!");
-            }
-
-            return currentLang === 'be' ? "Я цябе кахаю!" : "Я тебя люблю!";
+      function getReasonForDate(date) {
+        // Если массив по какой-то причине не загрузился (хотя теперь он в js)
+        if (typeof reasons === "undefined" || !reasons.length) {
+          return currentLang === "be"
+            ? "Памылка загрузкі прычын."
+            : "Ошибка загрузки причин.";
         }
 
-        init();
+        const startOf2027 = new Date(2027, 0, 1);
+        const current = new Date(
+          date.getFullYear(),
+          date.getMonth(),
+          date.getDate(),
+        );
+        current.setHours(0, 0, 0, 0);
+
+        const diffTime = current - startOf2027;
+        const dayOfYear = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+        if (dayOfYear >= 0 && dayOfYear < reasons.length) {
+          const reasonData = reasons[dayOfYear];
+          return (
+            reasonData[currentLang] ||
+            (currentLang === "be" ? "Я цябе кахаю!" : "Я тебя люблю!")
+          );
+        }
+
+        return currentLang === "be" ? "Я цябе кахаю!" : "Я тебя люблю!";
+      }
+
+      init();
     </script>
-</body>
+  </body>
 </html>
