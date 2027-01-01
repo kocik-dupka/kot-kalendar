@@ -552,7 +552,7 @@
     <!-- Debug Tools -->
     <div id="debug-tools" style="display: none">
       <label>Тест даты:</label>
-      <input type="date" id="debug-date" value="2027-01-01" />
+      <input type="date" id="debug-date" value="" />
       <button id="debug-apply">Применить</button>
       <button id="debug-reset">Сброс</button>
     </div>
@@ -796,7 +796,7 @@
       function handleCurrentDate() {
         const debugInput = document.getElementById("debug-date").value;
         const now = debugInput ? new Date(debugInput) : new Date();
-        const todayStr = now.toISOString().split("T")[0];
+        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
         const lastVisit = localStorage.getItem("lastVisit");
 
         document.getElementById("t-date-number").innerText = now.getDate();
